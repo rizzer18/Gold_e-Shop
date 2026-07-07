@@ -331,21 +331,18 @@ public class OrdersController : ControllerBase
 </html>
 ";
 
-            // --- Odeslání emailů (Gmail SMTP) v pozadí, aby se neblokoval klient ---
-            _ = Task.Run(async () =>
+            // --- Odeslání emailů (Gmail SMTP) ---
+            try
             {
-                try
-                {
-                    await Task.WhenAll(
-                        SendEmailAsync(email, $"Potvrzení objednávky č. {orderId}", guestHtml),
-                        SendEmailAsync(_gmailUser, $"Nová objednávka č. {orderId}", adminHtml)
-                    );
-                }
-                catch (Exception emailEx)
-                {
-                    Console.Error.WriteLine($"Error sending emails for order {orderId}: {emailEx}");
-                }
-            });
+                await Task.WhenAll(
+                    SendEmailAsync(email, $"Potvrzení objednávky č. {orderId}", guestHtml),
+                    SendEmailAsync(_gmailUser, $"Nová objednávka č. {orderId}", adminHtml)
+                );
+            }
+            catch (Exception emailEx)
+            {
+                Console.Error.WriteLine($"Error sending emails for order {orderId}: {emailEx}");
+            }
 
             return StatusCode(200, new
             {
