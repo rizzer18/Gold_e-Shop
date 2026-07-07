@@ -62,7 +62,13 @@ namespace Gold_e_Shop.Controller
                     { "card2ImageUrl", "/jewelry3.jpg" },
                     { "card3Title", "Náušnice" },
                     { "card3Text", "Elegance a harmonie" },
-                    { "card3ImageUrl", "/utils/images/image1.png" }
+                    { "card3ImageUrl", "/utils/images/image1.png" },
+                    { "cardGoldTitle", "Zlato" },
+                    { "cardGoldText", "Klasická elegance v sériové výrobě" },
+                    { "cardGoldImageUrl", "/jewelry1.jpg" },
+                    { "cardSilverTitle", "Stříbro" },
+                    { "cardSilverText", "Decentní krása pro každý den" },
+                    { "cardSilverImageUrl", "/jewelry2.jpg" }
                 };
 
                 var jsonStr = JsonSerializer.Serialize(defaultContent, new JsonSerializerOptions { WriteIndented = true });
