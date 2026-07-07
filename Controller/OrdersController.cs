@@ -366,9 +366,11 @@ public class OrdersController : ControllerBase
 
     private async Task SendEmailAsync(string to, string subject, string htmlBody)
     {
+        var cleanPassword = _gmailAppPassword.Replace(" ", "");
         using var client = new SmtpClient("smtp.gmail.com", 587)
         {
-            Credentials = new NetworkCredential(_gmailUser, _gmailAppPassword),
+            UseDefaultCredentials = false,
+            Credentials = new NetworkCredential(_gmailUser, cleanPassword),
             EnableSsl = true
         };
 
