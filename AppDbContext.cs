@@ -62,6 +62,11 @@ public class AppDbContext : DbContext
 
             e.Property(x => x.SortOrder)
              .HasDefaultValue(0);
+
+            e.Property(x => x.ProductionType)
+             .HasMaxLength(20)
+             .HasDefaultValue("Autorská")
+             .IsRequired();
         });
 
         // product_media

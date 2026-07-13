@@ -19,7 +19,11 @@ public class ProductsController : ControllerBase
 
     // GET /api/products?page=1&limit=10&inStock=true
     [HttpGet]
-    public async Task<ActionResult<ProductListResponse>> GetAll([FromQuery] int page = 1, [FromQuery] int limit = 10, [FromQuery] bool? inStock = null)
+    public async Task<ActionResult<ProductListResponse>> GetAll(
+        [FromQuery] int page = 1, 
+        [FromQuery] int limit = 10, 
+        [FromQuery] bool? inStock = null, 
+        [FromQuery] string? productionType = null)
     {
         page = page <= 0 ? 1 : page;
         limit = limit <= 0 ? 10 : limit;
@@ -35,6 +39,11 @@ public class ProductsController : ControllerBase
             {
                 query = query.Where(p => p.Stock == 0);
             }
+        }
+
+        if (!string.IsNullOrEmpty(productionType))
+        {
+            query = query.Where(p => p.ProductionType == productionType);
         }
 
         var total = await query.CountAsync();
@@ -66,6 +75,7 @@ public class ProductsController : ControllerBase
             p.Specification,
             materials = p.Materials,
             p.Weight,
+            p.ProductionType,
             mediaUrls = p.Media.Select(m => baseUrl + m.MediaUrl).ToArray()
         });
 
@@ -110,6 +120,7 @@ public class ProductsController : ControllerBase
                 p.Specification,
                 materials = p.Materials,
                 p.Weight,
+                p.ProductionType,
                 mediaUrls = p.Media.Select(m => ToPublicUrl(m.MediaUrl)).ToArray()
             })
             .ToListAsync();
@@ -148,6 +159,7 @@ public class ProductsController : ControllerBase
             p.Specification,
             materials = p.Materials,
             p.Weight,
+            p.ProductionType,
             mediaUrls = p.Media.Select(m => ToPublicUrl(m.MediaUrl)).ToArray()
         });
     }
@@ -167,6 +179,7 @@ public class ProductsController : ControllerBase
             Specification = req.Specification,
             Materials = req.Materials ?? new List<string>(),
             Weight = req.Weight,
+            ProductionType = req.ProductionType ?? "Autorská",
             CreatedAt = DateTime.UtcNow
         };
 
@@ -196,6 +209,7 @@ public class ProductsController : ControllerBase
         p.Specification = req.Specification;
         p.Materials = req.Materials ?? new List<string>();
         p.Weight = req.Weight;
+        p.ProductionType = req.ProductionType ?? "Autorská";
 
         await _db.SaveChangesAsync();
 

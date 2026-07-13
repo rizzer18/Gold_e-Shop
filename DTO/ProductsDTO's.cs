@@ -16,4 +16,5 @@ public sealed class CreateUpdateProductRequest
     public string? Specification { get; set; }
     public List<string>? Materials { get; set; }
     public decimal? Weight { get; set; }
+    public string? ProductionType { get; set; }
 }
