@@ -263,3 +263,4 @@ app.MapControllers(); // тут підключаються всі контрол
 app.MapGet("/", () => "✅ Gold eShop API is running...");
 
 app.Run();
+// Trigger rebuild: 2026-07-13
