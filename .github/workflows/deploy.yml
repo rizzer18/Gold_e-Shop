@@ -1,0 +1,72 @@
+name: Deploy Backend to Home Server
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: homeserver-backend-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build & Deploy API + PostgreSQL
+    runs-on: self-hosted
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prepare home server deploy directory
+        shell: bash
+        run: |
+          DEPLOY_DIR="${{ vars.DEPLOY_DIR }}"
+          if [ -z "$DEPLOY_DIR" ]; then
+            DEPLOY_DIR="$HOME/gold-eshop"
+          fi
+
+          mkdir -p "$DEPLOY_DIR/uploads"
+          cp docker-compose.yml "$DEPLOY_DIR/docker-compose.yml"
+
+          if [ ! -f "$DEPLOY_DIR/.env" ]; then
+            cp .env.example "$DEPLOY_DIR/.env"
+            echo "WARNING: Created $DEPLOY_DIR/.env from .env.example. Update your domain and secrets!"
+          fi
+
+          echo "DEPLOY_DIR=$DEPLOY_DIR" >> "$GITHUB_ENV"
+
+      - name: Build backend Docker image
+        shell: bash
+        run: docker build -t gold-eshop-api:latest .
+
+      - name: Start/update PostgreSQL and API containers
+        shell: bash
+        run: |
+          docker compose -p gold-eshop \
+            -f "$DEPLOY_DIR/docker-compose.yml" \
+            --env-file "$DEPLOY_DIR/.env" \
+            up -d --no-deps db api
+
+      - name: Verify API health
+        shell: bash
+        run: |
+          API_PORT=$(grep -E '^API_PORT=' "$DEPLOY_DIR/.env" | tail -n1 | cut -d'=' -f2- | tr -d '\r"' || true)
+          API_PORT="${API_PORT:-5000}"
+
+          echo "Waiting for API at http://127.0.0.1:${API_PORT}/health ..."
+          for i in $(seq 1 30); do
+            if curl -sf "http://127.0.0.1:${API_PORT}/health" > /dev/null; then
+              echo "Backend API is healthy!"
+              exit 0
+            fi
+            sleep 2
+          done
+
+          echo "API healthcheck failed. Recent logs:"
+          docker logs --tail 50 gold-eshop-api || true
+          exit 1
+
+      - name: Cleanup old unused Docker images
+        shell: bash
+        run: docker image prune -f

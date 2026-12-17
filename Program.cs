@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
@@ -52,6 +53,13 @@ builder.Services.AddAuthorization();
 
 // ---------- CONTROLLERS ----------
 builder.Services.AddControllers();
+var configuredOrigins = (builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>() ?? Array.Empty<string>())
+    .Concat((Environment.GetEnvironmentVariable("CORS_ALLOWED_ORIGINS") ?? "")
+        .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+    .Select(o => o.TrimEnd('/'))
+    .Where(o => !string.IsNullOrWhiteSpace(o))
+    .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("FrontendOnly", policy =>
@@ -60,7 +68,11 @@ builder.Services.AddCors(options =>
             .SetIsOriginAllowed(origin =>
             {
                 if (string.IsNullOrEmpty(origin)) return false;
-                var host = new Uri(origin).Host;
+                var normalizedOrigin = origin.TrimEnd('/');
+                if (configuredOrigins.Contains(normalizedOrigin)) return true;
+
+                if (!Uri.TryCreate(origin, UriKind.Absolute, out var uri)) return false;
+                var host = uri.Host;
                 return host.Equals("localhost", StringComparison.OrdinalIgnoreCase) || 
                        host.Equals("127.0.0.1", StringComparison.OrdinalIgnoreCase) || 
                        host.EndsWith(".up.railway.app", StringComparison.OrdinalIgnoreCase);
@@ -231,6 +243,14 @@ using (var scope = app.Services.CreateScope())
         Console.WriteLine($"❌ An error occurred while migrating the database: {ex.Message}");
     }
 }
+var forwardedHeadersOptions = new ForwardedHeadersOptions
+{
+    ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto | ForwardedHeaders.XForwardedHost
+};
+forwardedHeadersOptions.KnownNetworks.Clear();
+forwardedHeadersOptions.KnownProxies.Clear();
+app.UseForwardedHeaders(forwardedHeadersOptions);
+
 app.UseStaticFiles();
 var uploadsPath = Path.Combine(app.Environment.ContentRootPath, "uploads");
 Directory.CreateDirectory(uploadsPath);
@@ -261,6 +281,7 @@ app.MapControllers(); // тут підключаються всі контрол
 
 // ---------- Тестовий маршрут ----------
 app.MapGet("/", () => "✅ Gold eShop API is running...");
+app.MapGet("/health", () => Results.Ok(new { status = "ok" }));
 
 app.Run();
 // Trigger rebuild: 2026-07-13
