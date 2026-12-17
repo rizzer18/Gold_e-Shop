@@ -2,7 +2,7 @@
 
 Проєкт складається з двох репозиторіїв, які працюють в єдиній Docker Compose мережі (`gold-eshop`):
 - **Backend + PostgreSQL**: `rizzer18/Gold_e-Shop` (`.github/workflows/deploy.yml`)
-- **Frontend (Next.js)**: `NaRt228/zlaty-eshop-project` (`.github/workflows/deploy.yml`)
+- **Frontend (Next.js)**: `rizzer18/zlaty-e-shop-project` (`.github/workflows/deploy.yml`)
 
 ---
 
@@ -35,8 +35,8 @@
    sudo ./svc.sh start
    ```
 
-### Runner для Frontend (`zlaty-eshop-project`):
-1. Відкрийте `GitHub -> NaRt228/zlaty-eshop-project -> Settings -> Actions -> Runners -> New self-hosted runner -> Linux`.
+### Runner для Frontend (`zlaty-e-shop-project`):
+1. Відкрийте `GitHub -> rizzer18/zlaty-e-shop-project -> Settings -> Actions -> Runners -> New self-hosted runner -> Linux`.
 2. Створіть папку `~/actions-runner-frontend` і виконайте команди інсталяції з GitHub.
 3. Запустіть як фоновий сервіс:
    ```bash
