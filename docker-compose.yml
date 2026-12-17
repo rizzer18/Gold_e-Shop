@@ -34,7 +34,8 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
       ConnectionStrings__DefaultConnection: "Host=db;Port=5432;Database=${POSTGRES_DB:-gold_eshop};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD:-secretpassword123};Include Error Detail=true"
-      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-https://zlatyeshop.smarthomeroshkajr.cc,http://localhost:3000}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-https://zlatyeshop.smarthomeroshkajr.cc}
       Jwt__Secret: ${JWT_SECRET:-change-this-to-a-long-random-secret-in-production-min-32-chars}
       Jwt__Issuer: ${JWT_ISSUER:-Gold_eShop}
       Jwt__Audience: ${JWT_AUDIENCE:-Gold_eShop}
@@ -56,7 +57,7 @@ services:
       - api
     environment:
       NODE_ENV: production
-      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:5000}
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-https://zlatyeshop.smarthomeroshkajr.cc}
       NEXT_PUBLIC_EMAIL_API_URL: ${NEXT_PUBLIC_EMAIL_API_URL:-/api/send-email}
       GMAIL_USER: ${GMAIL_USER:-}
       GMAIL_APP_PASSWORD: ${GMAIL_APP_PASSWORD:-}

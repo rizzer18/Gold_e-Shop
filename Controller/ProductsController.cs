@@ -60,7 +60,6 @@ public class ProductsController : ControllerBase
             .ToListAsync();
 
         // 2) КЛІЄНТСЬКА проєкція (поза EF)
-        var baseUrl = $"{Request.Scheme}://{Request.Host}";
         var items = products.Select(p => new
         {
             p.Id,
@@ -76,7 +75,7 @@ public class ProductsController : ControllerBase
             materials = p.Materials,
             p.Weight,
             p.ProductionType,
-            mediaUrls = p.Media.Select(m => baseUrl + m.MediaUrl).ToArray()
+            mediaUrls = p.Media.Select(m => ToPublicUrl(m.MediaUrl)).ToArray()
         });
 
         return new ProductListResponse
@@ -308,6 +307,17 @@ public class ProductsController : ControllerBase
 
     private string ToPublicUrl(string storedUrl)
     {
+        if (string.IsNullOrEmpty(storedUrl)) return "";
+        if (storedUrl.StartsWith("http://", StringComparison.OrdinalIgnoreCase) ||
+            storedUrl.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+        {
+            return storedUrl;
+        }
+        var publicBaseUrl = Environment.GetEnvironmentVariable("PUBLIC_BASE_URL")?.TrimEnd('/');
+        if (!string.IsNullOrEmpty(publicBaseUrl))
+        {
+            return $"{publicBaseUrl}{storedUrl}";
+        }
         var req = HttpContext.Request;
         return $"{req.Scheme}://{req.Host}{storedUrl}";
     }

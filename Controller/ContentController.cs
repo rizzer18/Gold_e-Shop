@@ -34,6 +34,11 @@ namespace Gold_e_Shop.Controller
             }
             if (relativeOrAbsoluteUrl.StartsWith("/uploads/", StringComparison.OrdinalIgnoreCase))
             {
+                var publicBaseUrl = Environment.GetEnvironmentVariable("PUBLIC_BASE_URL")?.TrimEnd('/');
+                if (!string.IsNullOrEmpty(publicBaseUrl))
+                {
+                    return $"{publicBaseUrl}{relativeOrAbsoluteUrl}";
+                }
                 var req = HttpContext.Request;
                 return $"{req.Scheme}://{req.Host}{relativeOrAbsoluteUrl}";
             }

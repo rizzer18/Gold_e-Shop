@@ -54,7 +54,7 @@
 mkdir -p ~/gold-eshop/uploads
 ```
 
-Приклад `~/gold-eshop/.env` для власного домену (наприклад `jovanasichova.cz` та `api.jovanasichova.cz`):
+Приклад `~/gold-eshop/.env` для домену `https://zlatyeshop.smarthomeroshkajr.cc`:
 
 ```env
 POSTGRES_USER=postgres
@@ -67,8 +67,9 @@ API_PORT=5000
 FRONTEND_BIND=0.0.0.0
 FRONTEND_PORT=3000
 
-CORS_ALLOWED_ORIGINS=https://jovanasichova.cz,https://www.jovanasichova.cz,http://localhost:3000
-NEXT_PUBLIC_API_URL=https://api.jovanasichova.cz
+CORS_ALLOWED_ORIGINS=https://zlatyeshop.smarthomeroshkajr.cc,http://localhost:3000
+PUBLIC_BASE_URL=https://zlatyeshop.smarthomeroshkajr.cc
+NEXT_PUBLIC_API_URL=https://zlatyeshop.smarthomeroshkajr.cc
 NEXT_PUBLIC_EMAIL_API_URL=/api/send-email
 
 ASPNETCORE_ENVIRONMENT=Production
@@ -81,20 +82,19 @@ GMAIL_USER=zlatyehsop@gmail.com
 GMAIL_APP_PASSWORD=ВАШ_APP_PASSWORD
 ```
 
-> **Примітка:** Оскільки `NEXT_PUBLIC_API_URL` вбудовується у фронтенд під час збірки (`next build`), ви можете задати його або в `~/gold-eshop/.env`, або в **GitHub Actions Variables** (`Settings -> Secrets and variables -> Actions -> Variables -> NEXT_PUBLIC_API_URL`) у репозиторії фронтенду.
+> **Примітка:** Оскільки `NEXT_PUBLIC_API_URL` вбудовується у фронтенд під час збірки (`next build`), він за замовчуванням уже вказує на `https://zlatyeshop.smarthomeroshkajr.cc`. За потреби ви можете змінити його в `~/gold-eshop/.env` або в **GitHub Actions Variables** (`Settings -> Secrets and variables -> Actions -> Variables -> NEXT_PUBLIC_API_URL`).
 
 ---
 
 ## 4. Налаштування Reverse Proxy / Cloudflare Tunnel
 
-Налаштуйте маршрутизацію домену на локальні порти Docker-контейнерів:
-- `https://your-domain.cz` (і `www`) -> `http://127.0.0.1:3000` (Frontend)
-- `https://api.your-domain.cz` -> `http://127.0.0.1:5000` (Backend API + `/uploads`)
+Фронтенд (Next.js) автоматично проксує `/api/*` (крім `/api/send-email`) та `/uploads/*` на бекенд усередині Docker-мережі, тому **достатньо лише ОДНОГО правила** для домену:
+
+- `zlatyeshop.smarthomeroshkajr.cc` -> `http://127.0.0.1:3000` (Frontend)
 
 > **Cloudflare Tunnel (рекомендовано, не потрібно відкривати порти на роутері):**  
-> Додайте в налаштуваннях тунелю два Public Hostnames:
-> 1. `your-domain.cz` -> `HTTP` -> `localhost:3000`
-> 2. `api.your-domain.cz` -> `HTTP` -> `localhost:5000`
+> Додайте в налаштуваннях тунелю один Public Hostname:
+> - `zlatyeshop.smarthomeroshkajr.cc` -> `HTTP` -> `localhost:3000`
 
 ---
 
